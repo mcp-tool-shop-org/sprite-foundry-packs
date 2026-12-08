@@ -2,31 +2,10 @@ name: Release
 
 # ============================================================================
 # Publishes ONE pack from this monorepo to npm via OIDC Trusted Publishing
-# (no tokens). The tag names the package: <slug>-v<semver>, e.g.
-# townsfolk-hd-v1.0.0. Each pack on npm has its own Trusted Publisher bound to
-# this repo + this file (release.yml — do NOT rename; the binding matches on
-# filename).
-#
-# Standards compliance (workflow-standards.md, 0-3):
-#   PIN_PER_STEP         3 — SHA-pinned actions; node 22.14.0 (OIDC floor); npm
-#                            sandbox version-floored; tag == package.json verified.
-#   ANDON_AUTHORITY      3 — fails closed: tag-format, remote-tag, dir-exists and
-#                            version-match gates each exit 1 before any publish.
-#   NAMED_COMPENSATORS   3 — table below; publish + release are both idempotent
-#                            (a re-run reconciles, never double-acts).
-#   DECOMPOSE_BY_SECRETS 3 — all tag-derived package identity isolated in one step.
-#   UNCERTAINTY_GATED    2 — the human pushes the tag (the gate); publish is then
-#                            deterministic CI (no mid-run prompt, by design).
-#   EXTERNAL_VERIFIER    3 — reviewed by a 3-lens adversarial Workflow before first use.
-#
-# Irreversible actions & compensators (NO SKIP — workflow-standards):
-#   npm publish <pkg>@<v>   -> `npm deprecate <pkg>@<v> "reason"` (unpublish is
-#                              restricted to <72h and burns the version; deprecate
-#                              is the durable undo). Owner: release operator.
-#                              Idempotent: step skips if the exact version is live.
-#   gh release create <tag> -> `gh release delete <tag> --yes`. Owner: operator.
-#                              Idempotent: step skips if the release already exists.
-#   git push <tag> (operator-side, not this file) -> `git push --delete origin <tag>`.
+# (no tokens) and creates a draft-first immutable GitHub Release.
+# The tag names the package: <slug>-v<semver>, e.g. townsfolk-hd-v1.0.0.
+# Each pack on npm has its own Trusted Publisher bound to this repo + this
+# file (release.yml -- do NOT rename; the binding matches on filename).
 # ============================================================================
 
 on:
@@ -37,48 +16,43 @@ on:
       tag:
         description: 'Tag to release, e.g. townsfolk-hd-v1.0.0 (must already be pushed)'
         required: true
+      dry_run:
+        description: 'Run verification and draft staging only without publishing'
+        type: boolean
+        required: false
+        default: false
 
-permissions:
-  contents: write       # GitHub Release creation
-  id-token: write       # npm provenance via Sigstore OIDC
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false   # never cancel a publish mid-flight
 
 jobs:
-  release:
-    name: Publish pack to npm + GitHub Release
+  verify:
+    name: Verify tag, package version, and pack assets
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      pkg_dir: ${{ steps.resolve.outputs.pkg_dir }}
+      pkg_name: ${{ steps.resolve.outputs.pkg_name }}
+      version: ${{ steps.resolve.outputs.version }}
+      prerelease: ${{ steps.resolve.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0   # need tags for the remote-tag preflight
+          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22.14.0   # OIDC trusted-publishing Node floor (>= 22.14.0)
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Install npm >=11.5 in a sandbox for OIDC trusted-publishing auth
-        run: |
-          set -euo pipefail
-          # Node 22's bundled npm 10.x signs provenance but cannot negotiate the
-          # OIDC auth path (the PUT returns a misleading 404). An in-place
-          # 'npm i -g npm@latest' races the bundled arborist and breaks, so we
-          # install npm@latest into a sandbox dir and PATH-shadow the system npm.
-          SANDBOX="$HOME/.npm-cli-sandbox"
-          mkdir -p "$SANDBOX"
-          pushd "$SANDBOX" >/dev/null
-          echo '{"name":"npm-cli-sandbox","version":"0.0.0","private":true}' > package.json
-          npm install --no-save --no-audit --no-fund --silent npm@latest
-          popd >/dev/null
-          echo "$SANDBOX/node_modules/.bin" >> "$GITHUB_PATH"
-          "$SANDBOX/node_modules/.bin/npm" --version
+          node-version: "26.14.0"
 
       - name: Resolve tag -> package slug + version (+ remote-tag preflight)
+        id: resolve
         run: |
           set -euo pipefail
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
@@ -90,12 +64,8 @@ jobs:
             echo "::error::Tag '$TAG' must match <slug>-v<semver>, e.g. townsfolk-hd-v1.0.0"
             exit 1
           fi
-          # Fail fast BEFORE any publish if the tag isn't on the remote (covers the
-          # workflow_dispatch 'forgot to push' case — otherwise --verify-tag would
-          # only catch it after the irreversible publish step).
-          git fetch --tags --force origin >/dev/null 2>&1 || true
           if ! git rev-parse "refs/tags/$TAG" >/dev/null 2>&1; then
-            echo "::error::Tag '$TAG' not found on remote — push it first"
+            echo "::error::Tag '$TAG' not found on remote -- push it first"
             exit 1
           fi
           PKG_DIR="packages/$SLUG"
@@ -109,44 +79,153 @@ jobs:
             exit 1
           fi
           PKG_NAME=$(node -p "require('./$PKG_DIR/package.json').name")
-          PRERELEASE=""
-          case "$VERSION" in *-*|*+*) PRERELEASE="--prerelease" ;; esac
+          PRERELEASE="false"
+          case "$VERSION" in *-*|*+*) PRERELEASE="true" ;; esac
           echo "Releasing $PKG_NAME@$VERSION from $PKG_DIR"
           {
-            echo "TAG=$TAG"
-            echo "PKG_DIR=$PKG_DIR"
-            echo "PKG_NAME=$PKG_NAME"
-            echo "VERSION=$VERSION"
-            echo "PRERELEASE=$PRERELEASE"
-          } >> "$GITHUB_ENV"
+            echo "tag=$TAG"
+            echo "pkg_dir=$PKG_DIR"
+            echo "pkg_name=$PKG_NAME"
+            echo "version=$VERSION"
+            echo "prerelease=$PRERELEASE"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Verify pack assets are complete
-        run: npm run --prefix "$PKG_DIR" verify
+        run: npm run --prefix "${{ steps.resolve.outputs.pkg_dir }}" verify
 
       - name: npm pack dry-run (verify shape)
-        working-directory: ${{ env.PKG_DIR }}
+        working-directory: ${{ steps.resolve.outputs.pkg_dir }}
         run: npm pack --dry-run
 
-      - name: Publish to npm with provenance (OIDC trusted publisher, idempotent)
-        working-directory: ${{ env.PKG_DIR }}
+  stage-draft:
+    name: Stage draft GitHub Release
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.verify.outputs.tag }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+
+      - name: Pack tarball artifact
+        working-directory: ${{ needs.verify.outputs.pkg_dir }}
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/dist-tarballs"
+          npm pack --pack-destination "${GITHUB_WORKSPACE}/dist-tarballs"
+
+      - name: Create or update draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          PKG_NAME: ${{ needs.verify.outputs.pkg_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
         run: |
           set -euo pipefail
-          # No NODE_AUTH_TOKEN by design — OIDC trusted publishing (npm >= 11.5)
-          # supersedes setup-node's .npmrc token line. Do NOT add NODE_AUTH_TOKEN;
-          # it would bypass provenance binding.
-          if npm view "$PKG_NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "$PKG_NAME@$VERSION already on npm — skipping publish"
+          EXTRA_FLAGS=""
+          if [ "${PRERELEASE}" = "true" ]; then
+            EXTRA_FLAGS="--prerelease"
+          fi
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            IS_DRAFT="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq '.isDraft')"
+            if [ "${IS_DRAFT}" = "true" ]; then
+              gh release upload "${TAG}" dist-tarballs/* --clobber --repo "${GITHUB_REPOSITORY}"
+            else
+              echo "::error::Immutable release ${TAG} is already published; refusing to mutate it."
+              exit 1
+            fi
+          else
+            gh release create "${TAG}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --draft \
+              --verify-tag \
+              --title "${PKG_NAME} ${VERSION}" \
+              --generate-notes \
+              ${EXTRA_FLAGS} \
+              dist-tarballs/*
+          fi
+
+  publish-npm:
+    name: Publish to npm via OIDC
+    needs: [verify, stage-draft]
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.verify.outputs.tag }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - name: Strip _authToken from npmrc so OIDC can exchange
+        run: |
+          unset NODE_AUTH_TOKEN
+          for rc in "${NPM_CONFIG_USERCONFIG:-}" "$HOME/.npmrc" .npmrc; do
+            if [ -n "$rc" ] && [ -f "$rc" ]; then
+              sed -i '/_authToken/d' "$rc"
+            fi
+          done
+
+      - name: Verify bundled npm supports OIDC trusted publishing (>= 11.5.0)
+        run: |
+          NPM_VER="$(npm --version)"
+          echo "Bundled npm version: ${NPM_VER}"
+          node -e '
+            const ver = process.argv[1];
+            const [maj, min] = ver.split(".").map((n) => Number.parseInt(n, 10));
+            if (!Number.isFinite(maj) || !Number.isFinite(min) || maj < 11 || (maj === 11 && min < 5)) {
+              console.error(`::error::npm >= 11.5.0 is required for OIDC trusted publishing, got ${ver}`);
+              process.exit(1);
+            }
+          ' "${NPM_VER}"
+
+      - name: Publish to npm with provenance (OIDC trusted publisher, idempotent)
+        working-directory: ${{ needs.verify.outputs.pkg_dir }}
+        env:
+          PKG_NAME: ${{ needs.verify.outputs.pkg_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          if npm view "${PKG_NAME}@${VERSION}" version >/dev/null 2>&1; then
+            echo "${PKG_NAME}@${VERSION} already on npm -- skipping publish"
           else
             npm publish --provenance --access public
           fi
 
-      - name: Create GitHub Release (idempotent)
+  publish-release:
+    name: Seal immutable GitHub Release
+    needs: [verify, publish-npm]
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Publish draft GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists — skipping"
-          else
-            gh release create "$TAG" --title "$PKG_NAME $VERSION" --generate-notes --verify-tag $PRERELEASE
+          IS_DRAFT="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"
+          if [ "$IS_DRAFT" = "true" ]; then
+            gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
           fi

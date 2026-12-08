@@ -8,3 +8,9 @@ site/node_modules/
 .polyglot-cache.json
 __pycache__/
 *.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml

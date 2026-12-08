@@ -10,6 +10,7 @@
   <a href="https://github.com/mcp-tool-shop-org/sprite-foundry-packs/actions"><img src="https://github.com/mcp-tool-shop-org/sprite-foundry-packs/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/mcp-tool-shop-org/sprite-foundry-packs/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <a href="https://mcp-tool-shop-org.github.io/sprite-foundry-packs/"><img src="https://img.shields.io/badge/Landing_Page-blue" alt="Landing Page" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/sprite-foundry-packs"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/sprite-foundry-packs/badge" alt="OpenSSF Scorecard" /></a>
 </p>
 
 Monorepo for all [Sprite Foundry](https://github.com/mcp-tool-shop-org/sprite-foundry) asset packs. Each pack ships 16 character variants with 8 directional sprites across 3 map layers (albedo, normal, depth) at 48px resolution.
