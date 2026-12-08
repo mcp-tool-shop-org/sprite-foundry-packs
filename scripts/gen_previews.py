@@ -3,7 +3,7 @@
 
 import json
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
 PACKS_DIR = Path(__file__).parent.parent / "packages"
 
@@ -24,23 +24,75 @@ SUB_COLOR = (140, 150, 170)
 LABEL_COLOR = (100, 110, 130)
 
 SCALE = 3  # upscale factor for 48px sprites
+_NEAREST = Image.Resampling.NEAREST
 
 
-def load_font(size):
-    """Try to load a monospace font, fall back to default."""
+def is_safe_slug(slug: object) -> bool:
+    """Return True if slug is a single, non-empty relative path segment."""
+    if not isinstance(slug, str) or not slug:
+        return False
+    if slug in (".", "..") or "/" in slug or "\\" in slug or "\x00" in slug:
+        return False
+    return True
+
+
+def _resolve_sprite_path(pack_dir: Path, slug: str, layer: str) -> Path | None:
+    """Resolve a sprite path strictly under pack_dir/assets, or return None if unsafe."""
+    if not is_safe_slug(slug) or not is_safe_slug(layer):
+        return None
+    assets_root = (pack_dir / "assets").resolve()
+    candidate = (assets_root / slug / layer / "front.png").resolve()
     try:
-        return ImageFont.truetype("consola.ttf", size)
+        candidate.relative_to(assets_root)
+    except ValueError:
+        return None
+    return candidate
+
+
+def _load_pack_variants(pack_dir: Path) -> list[dict]:
+    """Read and validate pack.json (UTF-8), returning sanitized variant dicts."""
+    pack_path = pack_dir / "pack.json"
+    try:
+        raw_text = pack_path.read_text(encoding="utf-8")
+        pack_json = json.loads(raw_text)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Invalid pack.json in {pack_dir}: {exc}") from exc
+
+    if not isinstance(pack_json, dict):
+        raise ValueError(f"pack.json in {pack_dir} must be a JSON object")
+
+    raw_variants = pack_json.get("variants")
+    if not isinstance(raw_variants, list):
+        raise ValueError(f"pack.json in {pack_dir} must contain a variants list")
+
+    variants: list[dict] = []
+    for item in raw_variants:
+        if not isinstance(item, dict):
+            raise ValueError(f"pack.json variant entry in {pack_dir} must be an object")
+        slug = item.get("slug")
+        if not is_safe_slug(slug):
+            raise ValueError(f"Unsafe or missing variant slug in {pack_dir}: {slug!r}")
+        name = item.get("name")
+        clean_name = name if isinstance(name, str) and name else slug
+        variants.append({"slug": slug, "name": clean_name})
+    return variants
+
+
+def load_font(size: int):
+    """Try to load a monospace font, fall back to default."""
+    safe_size = max(1, int(size))
+    try:
+        return ImageFont.truetype("consola.ttf", safe_size)
     except OSError:
         try:
-            return ImageFont.truetype("cour.ttf", size)
+            return ImageFont.truetype("cour.ttf", safe_size)
         except OSError:
             return ImageFont.load_default()
 
 
 def gen_banner(pack_dir: Path, meta: dict):
-    """Generate a 3-row (albedo/normal/depth) banner showing all 16 variants."""
-    pack_json = json.loads((pack_dir / "pack.json").read_text())
-    variants = pack_json["variants"]
+    """Generate a 3-row (albedo/normal/depth) banner showing all variants."""
+    variants = _load_pack_variants(pack_dir)
     n = len(variants)
 
     tile = 48
@@ -53,8 +105,8 @@ def gen_banner(pack_dir: Path, meta: dict):
     row_h = scaled + row_label_h + pad
 
     # Two rows of sprites if > 8, else one row per layer
-    cols = min(n, 8)
-    sprite_rows = (n + 7) // 8  # 1 or 2 rows of sprites per layer
+    cols = max(1, min(n, 8))
+    sprite_rows = max(1, (n + 7) // 8)  # 1 or 2 rows of sprites per layer
 
     width = label_w + cols * col_w + pad
     height = header_h + 3 * (sprite_rows * row_h + 30) + pad
@@ -68,7 +120,9 @@ def gen_banner(pack_dir: Path, meta: dict):
     font_name = load_font(11)
 
     # Header
-    title = f"{meta['title']} \u2014 Pack {meta['pack_num']}"
+    pack_title = str(meta.get("title") or pack_dir.name)
+    pack_num = str(meta.get("pack_num") or "00")
+    title = f"{pack_title} \u2014 Pack {pack_num}"
     bbox = draw.textbbox((0, 0), title, font=font_title)
     tw = bbox[2] - bbox[0]
     draw.text(((width - tw) // 2, 12), title, fill=TEXT_COLOR, font=font_title)
@@ -82,7 +136,7 @@ def gen_banner(pack_dir: Path, meta: dict):
     layer_labels = ["Albedo", "Normal", "Depth"]
 
     y = header_h
-    for li, (layer, layer_label) in enumerate(zip(layers, layer_labels)):
+    for li, (layer, layer_label) in enumerate(zip(layers, layer_labels, strict=True)):
         # Layer label
         draw.text((8, y + 4), layer_label, fill=LABEL_COLOR, font=font_label)
 
@@ -92,12 +146,15 @@ def gen_banner(pack_dir: Path, meta: dict):
             slug = variant["slug"]
 
             # Load front sprite
-            sprite_path = pack_dir / "assets" / slug / layer / "front.png"
-            if not sprite_path.exists():
+            sprite_path = _resolve_sprite_path(pack_dir, slug, layer)
+            if sprite_path is None or not sprite_path.is_file():
                 continue
 
-            sprite = Image.open(sprite_path).convert("RGBA")
-            sprite = sprite.resize((scaled, scaled), Image.NEAREST)
+            try:
+                with Image.open(sprite_path) as opened:
+                    sprite = opened.convert("RGBA").resize((scaled, scaled), _NEAREST)
+            except (UnidentifiedImageError, OSError, ValueError):
+                continue
 
             sx = label_w + col_idx * col_w
             sy = y + row_idx * row_h
@@ -115,15 +172,14 @@ def gen_banner(pack_dir: Path, meta: dict):
 
     # Save
     out = pack_dir / "previews" / "banner.png"
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out)
     print(f"  banner: {out} ({img.size[0]}x{img.size[1]})")
 
 
 def gen_lineup(pack_dir: Path, meta: dict):
     """Generate a single-row lineup of all variant front albedos, upscaled 4x."""
-    pack_json = json.loads((pack_dir / "pack.json").read_text())
-    variants = pack_json["variants"]
+    variants = _load_pack_variants(pack_dir)
     n = len(variants)
 
     tile = 48
@@ -131,25 +187,28 @@ def gen_lineup(pack_dir: Path, meta: dict):
     scaled = tile * scale  # 192px
     pad = 16
 
-    width = n * (scaled + pad) + pad
+    width = max(pad * 2 + scaled, n * (scaled + pad) + pad)
     height = scaled + pad * 2
 
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
 
     for vi, variant in enumerate(variants):
         slug = variant["slug"]
-        sprite_path = pack_dir / "assets" / slug / "albedo" / "front.png"
-        if not sprite_path.exists():
+        sprite_path = _resolve_sprite_path(pack_dir, slug, "albedo")
+        if sprite_path is None or not sprite_path.is_file():
             continue
 
-        sprite = Image.open(sprite_path).convert("RGBA")
-        sprite = sprite.resize((scaled, scaled), Image.NEAREST)
+        try:
+            with Image.open(sprite_path) as opened:
+                sprite = opened.convert("RGBA").resize((scaled, scaled), _NEAREST)
+        except (UnidentifiedImageError, OSError, ValueError):
+            continue
 
         x = pad + vi * (scaled + pad)
         img.paste(sprite, (x, pad), sprite)
 
     out = pack_dir / "previews" / "lineup.png"
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out)
     print(f"  lineup: {out} ({img.size[0]}x{img.size[1]})")
 

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sprite-foundry-packs"
+version = "1.0.0"
+description = "Monorepo tooling and verification for Sprite Foundry asset packs"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "mcp-tool-shop", email = "64996768+mcp-tool-shop@users.noreply.github.com" }]
+requires-python = ">=3.11"
+dependencies = ["Pillow>=10.0.0"]
+
+[dependency-groups]
+dev = ["pytest>=8.0.0", "ruff>=0.6.0"]
+ci = ["pip-audit==2.10.1"]
+
+[tool.setuptools]
+py-modules = ["gen_previews"]
+
+[tool.setuptools.package-dir]
+"" = "scripts"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["F", "E9", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "scripts", "tests"]
+
+[tool.uv]
+environments = ["python_full_version >= '3.11'"]

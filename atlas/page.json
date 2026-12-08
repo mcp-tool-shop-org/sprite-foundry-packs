@@ -18,42 +18,137 @@
     "root",
     "site/"
   ],
-  "breaks": [],
+  "breaks": [
+    {
+      "doors": 1,
+      "importedBy": [],
+      "importedByTests": [
+        "tests"
+      ],
+      "kind": "part",
+      "name": "fuzz",
+      "partLabel": "fuzz"
+    }
+  ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 9,
       "assigned": 0,
-      "changed": 2,
+      "changed": 8,
       "moved": 0,
-      "parts": 2,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "import-added",
+        "sentence": "tests now imports fuzz.",
+        "subjects": [
+          "tests",
+          "fuzz"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `fuzz/**`, `pyproject.toml`, `scripts/**`, `tests/**` and `uv.lock`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also runs tests/ and tooling/verify-all.test.mjs.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tests/",
+          "tooling/verify-all.test.mjs"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also checks fuzz/ and scripts/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "fuzz/",
+          "scripts/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 1 more change to a door.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": "LICENSE is now read by pyproject.toml.",
+        "subjects": [
+          "LICENSE",
+          "pyproject.toml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "README.md is now read by pyproject.toml.",
+        "subjects": [
+          "README.md",
+          "pyproject.toml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "packages/ is now also read by tests/test_packs_and_scripts.py.",
+        "subjects": [
+          "packages/",
+          "tests/test_packs_and_scripts.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 5 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
+        "kind": "part",
+        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "subjects": [
+          "fuzz"
+        ]
+      },
+      {
+        "kind": "part",
+        "sentence": "tests is a new part, drawn from `tests/**`.",
+        "subjects": [
+          "tests"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 2 files changed content.",
+        "sentence": "9 files added and 8 changed content, across 6 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "116e02a036396404dc16a8ccd39bb01fc3f2ea65",
-      "generatedAt": "2026-11-11T22:44:16.184Z"
+      "commit": "f3eca2b0460022a56e597b991ba0741385ad79c9",
+      "generatedAt": "2026-12-05T18:46:40.921Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "f3eca2b0460022a56e597b991ba0741385ad79c9",
+  "commit": "bd6a205aed350e29333d4d6215bb8eff31200e73",
   "defaultBranch": "main",
-  "derived": "19 parts, mostly images (6651 files); code in CSS (2), JavaScript (2), TypeScript (2), Astro (1) and Python (1). Work enters through 3 doors; CI and Deploy site to GitHub Pages each reach 1 part, and CI is followed because a pull request goes through it. It publishes one of the 14 packages under packages/ to npm, chosen by the tag. It deploys a site to GitHub Pages.",
+  "derived": "21 parts, mostly images (6651 files); code in Python (4), JavaScript (3), CSS (2), TypeScript (2) and Astro (1). Work enters through 4 doors; the busiest is CI, which reaches 4 parts. It publishes a package to npm, chosen by the tag. It deploys a site to GitHub Pages.",
   "doors": [
     {
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "fuzz/",
+        "scripts/"
+      ],
+      "checksCount": 2,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -62,21 +157,38 @@
       "pushes": false,
       "reach": [
         {
-          "boundary": "tooling",
+          "boundary": "fuzz",
           "depth": 0,
           "files": 1
+        },
+        {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 2
+        },
+        {
+          "boundary": "tooling",
+          "depth": 0,
+          "files": 2
         }
       ],
       "runs": [
-        "tooling/verify-all.mjs"
+        "tooling/verify-all.mjs",
+        "tooling/verify-all.test.mjs",
+        "tests/"
       ],
-      "runsCount": 1,
+      "runsCount": 3,
       "runsMore": 0,
       "sends": [],
       "stages": [],
       "triggers": [
         "on a pull request",
-        "on a push to main touching 9 paths",
+        "on a push to main touching 14 paths",
         "or by hand"
       ]
     },
@@ -115,6 +227,29 @@
       "checks": [],
       "checksCount": 0,
       "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`37 6 * * 5`), Friday at 06:37 UTC",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
       "file": ".github/workflows/release.yml",
       "id": ".github/workflows/release.yml",
       "landings": [],
@@ -125,8 +260,9 @@
       "runsCount": 0,
       "runsMore": 0,
       "sends": [
-        "publishes one of the 14 packages under packages/ to npm, chosen by the tag",
-        "creates a GitHub release"
+        "creates a GitHub release",
+        "uploads dist-tarballs/* and files named at run time to the release",
+        "publishes a package to npm, chosen by the tag, (on a run by hand, only with dry_run false)"
       ],
       "stages": [],
       "triggers": [
@@ -141,8 +277,10 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T18:46:40.921Z",
+  "generatedAt": "2026-12-08T18:20:35.876Z",
   "limits": [
+    "4 imports could not be resolved: `fuzz/fuzz_sprite_packs.py` imports `gen_previews`, which is no module on its import path and no declared dependency, twice; `tests/test_fuzz_corpus.py` imports `gen_previews`, which is no module on its import path and no declared dependency; `tests/test_packs_and_scripts.py` imports `gen_previews`, which is no module on its import path and no declared dependency.",
+    "1 write uses a path built at run time and is not named here.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/ci.yml",
@@ -152,6 +290,7 @@
     "fantasy-heroes-hd": "fantasy-heroes-hd",
     "fantasy-villains-48": "fantasy-villains-48",
     "fantasy-villains-hd": "fantasy-villains-hd",
+    "fuzz": "fuzz",
     "goblin-warband-48": "goblin-warband-48",
     "goblin-warband-hd": "goblin-warband-hd",
     "monster-pack-48": "monster-pack-48",
@@ -162,32 +301,41 @@
     "root": "the repository root",
     "scripts": "scripts",
     "site": "the site",
+    "tests": "tests",
     "tooling": "tooling",
     "townsfolk-48": "townsfolk-48",
     "townsfolk-hd": "townsfolk-hd",
     "undead-patrol-48": "undead-patrol-48"
   },
-  "parts": 19,
+  "parts": 21,
   "readers": [],
   "repo": "mcp-tool-shop-org/sprite-foundry-packs",
   "sequences": [],
   "startDoor": ".github/workflows/ci.yml",
-  "startHere": [],
-  "startNote": "CI reaches tooling (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.",
+  "startHere": [
+    ".github/workflows/ci.yml",
+    "tooling/verify-all.mjs"
+  ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 0,
+  "testFiles": 3,
   "testedBy": {
+    "fuzz": 1,
     "scripts": 0,
-    "tooling": 0
+    "tooling": 1
   },
-  "unnamedWrites": 0,
+  "testedCodeParts": 3,
+  "unnamedWrites": 1,
   "unread": [],
   "unreadFiles": 0,
   "unreadNote": [],
-  "untested": [],
-  "untestedNote": [
-    "No test files were found by name."
+  "untested": [
+    {
+      "part": "scripts",
+      "partLabel": "scripts",
+      "testedBy": 0
+    }
   ],
+  "untestedNote": [],
   "written": 0
 }

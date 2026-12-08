@@ -76,3 +76,11 @@ boundaries:
     globs:
       - packages/undead-patrol-48/**
     role: config
+  - name: fuzz
+    globs:
+      - fuzz/**
+    role: code
+  - name: tests
+    globs:
+      - tests/**
+    role: test

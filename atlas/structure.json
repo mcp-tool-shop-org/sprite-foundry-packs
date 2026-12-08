@@ -9,16 +9,24 @@
       "externals": 0,
       "files": [
         {
-          "hash": "bd5c70896db7c671116b08dd1c2eaaf76f56b42dacb934b1d191bb776c89418b",
+          "hash": "78c98ab97d49d822ccaef0d0d5529c9e12de38f8a54c2342c6ba77a237ca0b21",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "00da0714bec1e2b448d674b39034885aee35f4e3ea26bcbefae9684a8f7ba42a",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "93dc62c74dfddae3a1dc3291b236a3e266cc0f9963100f2967357b3f3833b310",
+          "hash": "f920688f4b046e7229197875f200990d153b3ac7f3506af87208d366c3ea3b0c",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "1c7e716fe69774770366dc262906138d69abca960add22b89d836259889e8271",
+          "hash": "f56b2531b3df52f0e02ba497697f0ba55706140013a66246f42f3c9f649792dc",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "0942e252c00fcb6dd48709b0524d0949cd8ac89c255eab4dfd3fd3d2d97f0be8",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -7818,6 +7826,84 @@
       "role": "config",
       "testedBy": 0,
       "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 1,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "kind": "except",
+              "line": 12
+            },
+            {
+              "in": "_fuzz_slug_and_path",
+              "kind": "raise",
+              "line": 38
+            },
+            {
+              "in": "_fuzz_pack_json_loader",
+              "kind": "except",
+              "line": 49
+            },
+            {
+              "in": "_fuzz_pack_json_loader",
+              "kind": "raise",
+              "line": 53
+            },
+            {
+              "in": "_fuzz_pack_json_loader",
+              "kind": "raise",
+              "line": 55
+            },
+            {
+              "in": "_fuzz_load_font",
+              "kind": "raise",
+              "line": 95
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 116
+            }
+          ],
+          "hash": "131c7bb164f9ae3cbf3e5b4b9b7be5d6a48af1e23d9cf34eff7d51dc65bbb6cb",
+          "path": "fuzz/fuzz_sprite_packs.py"
+        }
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "code",
+      "testRunners": [
+        "pytest"
+      ],
+      "testedBy": 1,
+      "unresolvedNamed": [
+        {
+          "path": "fuzz/fuzz_sprite_packs.py",
+          "specifier": "gen_previews",
+          "why": "unplaced"
+        },
+        {
+          "path": "fuzz/fuzz_sprite_packs.py",
+          "specifier": "gen_previews",
+          "why": "unplaced"
+        }
+      ],
+      "unresolvedSites": 2
     },
     {
       "dynamicReads": 0,
@@ -22809,7 +22895,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "1692b5fee946f31c07c848e8f8f60d28d1c318094ab386f898c828a316221391",
+          "hash": "6c83060b0534e4a8c5e05c0fa56b407b0b509ea58bdab4705a0c1fbde0104b1c",
           "path": ".gitignore"
         },
         {
@@ -22817,11 +22903,15 @@
           "path": "CHANGELOG.md"
         },
         {
+          "hash": "5103e6444f3ae48dea554a3e5f8b0bd648779a432c54312af931b3304cd371b6",
+          "path": "CONTRIBUTING.md"
+        },
+        {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
           "path": "LICENSE"
         },
         {
-          "hash": "0538bd44b1560d92e21d98c079daf67045c1e1eaa7e9fd067361b1f444b2c719",
+          "hash": "b6159f4a379d20c4270d3555c0c0e354574f687691c37dbdb63dbb57a4c03ba6",
           "path": "README.md"
         },
         {
@@ -22829,7 +22919,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "08cc556b488d192caa80cd35db59dc60d87e4106800cb3b71b1157360e5fd41f",
+          "hash": "42f20094dc4f331ab21f91046c4b1f315c8cc2b5c5ee3bbe68c6d6cc70ea672d",
           "path": "SECURITY.md"
         },
         {
@@ -22843,6 +22933,14 @@
         {
           "hash": "0fb360452b0231d114d0b0ad6cc76bb48fe528382f55827cf93739bf64ec79e1",
           "path": "pnpm-workspace.yaml"
+        },
+        {
+          "hash": "290f55dc1efdba757393d5df3337a84c5020636ad0072ab6831e4495784cd21d",
+          "path": "pyproject.toml"
+        },
+        {
+          "hash": "5eaceaa74245b1b5cf4b07119b2666d9e2f8a31b2ffd7e3d01fef1738edef9da",
+          "path": "uv.lock"
         }
       ],
       "globs": [
@@ -22867,22 +22965,68 @@
           "exports": [
             "gen_banner",
             "gen_lineup",
+            "is_safe_slug",
             "load_font",
             "main"
           ],
           "failurePaths": [
             {
-              "in": "load_font",
+              "in": "_resolve_sprite_path",
               "kind": "except",
-              "line": 33
+              "line": 47
+            },
+            {
+              "in": "_load_pack_variants",
+              "kind": "except",
+              "line": 58
+            },
+            {
+              "in": "_load_pack_variants",
+              "kind": "raise",
+              "line": 59
+            },
+            {
+              "in": "_load_pack_variants",
+              "kind": "raise",
+              "line": 62
+            },
+            {
+              "in": "_load_pack_variants",
+              "kind": "raise",
+              "line": 66
+            },
+            {
+              "in": "_load_pack_variants",
+              "kind": "raise",
+              "line": 71
+            },
+            {
+              "in": "_load_pack_variants",
+              "kind": "raise",
+              "line": 74
             },
             {
               "in": "load_font",
               "kind": "except",
-              "line": 36
+              "line": 86
+            },
+            {
+              "in": "load_font",
+              "kind": "except",
+              "line": 89
+            },
+            {
+              "in": "gen_banner",
+              "kind": "except",
+              "line": 156
+            },
+            {
+              "in": "gen_lineup",
+              "kind": "except",
+              "line": 204
             }
           ],
-          "hash": "b4dbea321cbe2f24512596fa8e1f9bfd1957895b57ef0e6bc23a1a10460c8ad9",
+          "hash": "226a2cdcda57efa88894482c24a16870512957004413b91d6e401d490c50a720",
           "path": "scripts/gen_previews.py"
         }
       ],
@@ -23187,14 +23331,109 @@
       "externals": 0,
       "files": [
         {
+          "exports": [
+            "test_fuzz_corpus_seeds",
+            "test_fuzz_deterministic_prng_iterations",
+            "test_slug_and_path_traversal_properties"
+          ],
+          "hash": "75057fe9b63c39b2bcb2f60865eac96919a2b648095dd9f6a16920fdc03a3ac0",
+          "importsFiles": [
+            "fuzz/fuzz_sprite_packs.py"
+          ],
+          "path": "tests/test_fuzz_corpus.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
+            "test_all_packs_have_valid_utf8_manifests_and_safe_slugs",
+            "test_gen_banner_and_lineup_on_real_utf8_pack_copy",
+            "test_gen_previews_rejects_traversal_and_handles_corrupt_or_empty",
+            "test_pack_meta_entries_exist_in_packages"
+          ],
+          "hash": "21ea87257e88274aea60527b29d61fd023cb929c7b0fe289494cad47e229ffc0",
+          "path": "tests/test_packs_and_scripts.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        }
+      ],
+      "globs": [
+        "tests/**"
+      ],
+      "importConfidence": "full",
+      "name": "tests",
+      "origin": "authored",
+      "role": "test",
+      "testRunners": [
+        "pytest"
+      ],
+      "testedBy": 0,
+      "unresolvedNamed": [
+        {
+          "path": "tests/test_fuzz_corpus.py",
+          "specifier": "gen_previews",
+          "why": "unplaced"
+        },
+        {
+          "path": "tests/test_packs_and_scripts.py",
+          "specifier": "gen_previews",
+          "why": "unplaced"
+        }
+      ],
+      "unresolvedSites": 2
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "entry": "runVerifyAll",
+          "entryRule": 1,
+          "exports": [
+            "discoverPacks",
+            "hasPngSignature",
+            "isSafeSlug",
+            "resolveInsideDir",
+            "runVerifyAll",
+            "validatePackDirectory",
+            "validatePackJson"
+          ],
           "failurePaths": [
             {
+              "in": "hasPngSignature",
               "kind": "catch",
-              "line": 23
+              "line": 58
+            },
+            {
+              "in": "validatePackDirectory",
+              "kind": "catch",
+              "line": 122
+            },
+            {
+              "in": "validatePackDirectory",
+              "kind": "catch",
+              "line": 140
+            },
+            {
+              "in": "runVerifyAll",
+              "kind": "catch",
+              "line": 242
             }
           ],
-          "hash": "051e016bc478ef5adab8b1c6832ce76f6d44b0c84dd4a9a4180aec2873243974",
-          "path": "tooling/verify-all.mjs"
+          "hash": "d32f6da8b33d81b592bda4d389706d19ee86726f0072c69facbdd7737bddb3a9",
+          "path": "tooling/verify-all.mjs",
+          "sequences": []
+        },
+        {
+          "hash": "20cc811c129e6917e8571e0288c622f232aa55cf2576ec0ec651109f0e979cdc",
+          "importsFiles": [
+            "tooling/verify-all.mjs"
+          ],
+          "path": "tooling/verify-all.test.mjs",
+          "testFramework": "node --test"
         }
       ],
       "globs": [
@@ -23204,7 +23443,10 @@
       "name": "tooling",
       "origin": "authored",
       "role": "code",
-      "testedBy": 0,
+      "testRunners": [
+        "node --test"
+      ],
+      "testedBy": 1,
       "unresolvedSites": 0
     },
     {
@@ -28831,8 +29073,32 @@
   ],
   "doors": [
     {
-      "checksCount": 0,
+      "checksCount": 2,
       "commands": [
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "uv"
+          ],
+          "step": "Install locked Python dependencies"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "uv"
+          ],
+          "step": "Python lint, tests, and dependency audit"
+        },
+        {
+          "dir": "site",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "Audit site dependencies"
+        },
         {
           "dir": "",
           "job": "verify",
@@ -28847,7 +29113,7 @@
           "programs": [
             "node"
           ],
-          "step": "Verify all packs"
+          "step": "Run tooling tests and verify all packs"
         }
       ],
       "elsewhere": [],
@@ -28886,24 +29152,70 @@
       "landings": [],
       "mentions": [],
       "name": "CI",
-      "permissions": [],
+      "permissions": [
+        "contents:read"
+      ],
       "pushes": false,
       "reach": [
         {
-          "boundary": "tooling",
+          "boundary": "fuzz",
           "depth": 0,
           "files": 1
+        },
+        {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 2
+        },
+        {
+          "boundary": "tooling",
+          "depth": 0,
+          "files": 2
         }
       ],
       "readers": [],
       "runs": [
         {
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "fuzz/",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "scripts/",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "tests/",
+          "runKind": "executes",
+          "via": "pytest pyproject.toml"
+        },
+        {
           "job": "verify",
           "path": "tooling/verify-all.mjs",
           "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "path": "tooling/verify-all.test.mjs",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 1,
+      "runsCount": 5,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -28916,6 +29228,21 @@
         "releases": false
       },
       "stages": [],
+      "tests": [
+        {
+          "config": "pyproject.toml",
+          "files": 2,
+          "job": "verify",
+          "runner": "pytest",
+          "step": "Python lint, tests, and dependency audit"
+        },
+        {
+          "files": 1,
+          "job": "verify",
+          "runner": "node --test",
+          "step": "Run tooling tests and verify all packs"
+        }
+      ],
       "triggers": [
         {
           "event": "pull_request"
@@ -28929,21 +29256,38 @@
             ".github/workflows/**",
             ".gitignore",
             "atlas/**",
+            "fuzz/**",
             "package.json",
             "packages/**",
+            "pyproject.toml",
+            "scripts/**",
             "site/astro.config.mjs",
             "site/package-lock.json",
             "site/package.json",
-            "tooling/**"
+            "tests/**",
+            "tooling/**",
+            "uv.lock"
           ]
         },
         {
           "event": "workflow_dispatch"
         }
       ],
+      "unresolvedChecks": [
+        {
+          "job": "verify",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install locked Python dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        }
+      ],
       "uses": [
         "actions/checkout",
-        "actions/setup-node"
+        "actions/setup-node",
+        "astral-sh/setup-uv"
       ],
       "usesWorkflowToken": false
     },
@@ -29094,19 +29438,7 @@
       "commands": [
         {
           "dir": "",
-          "job": "release",
-          "programs": [
-            "echo",
-            "mkdir",
-            "npm",
-            "popd",
-            "pushd"
-          ],
-          "step": "Install npm >=11.5 in a sandbox for OIDC trusted-publishing auth"
-        },
-        {
-          "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "-v",
             ".+",
@@ -29119,21 +29451,57 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "npm"
           ],
           "step": "Verify pack assets are complete"
         },
         {
-          "job": "release",
+          "job": "verify",
           "programs": [
             "npm"
           ],
           "step": "npm pack dry-run (verify shape)"
         },
         {
-          "job": "release",
+          "job": "stage-draft",
+          "programs": [
+            "mkdir",
+            "npm"
+          ],
+          "step": "Pack tarball artifact"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "1",
+            "echo",
+            "gh"
+          ],
+          "step": "Create or update draft GitHub Release"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "sed"
+          ],
+          "step": "Strip _authToken from npmrc so OIDC can exchange"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "echo",
+            "node",
+            "npm"
+          ],
+          "step": "Verify bundled npm supports OIDC trusted publishing (>= 11.5.0)"
+        },
+        {
+          "job": "publish-npm",
           "programs": [
             "1",
             "echo",
@@ -29143,21 +29511,38 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "publish-release",
           "programs": [
-            "1",
-            "echo",
             "gh"
           ],
-          "step": "Create GitHub Release (idempotent)"
+          "step": "Publish draft GitHub Release"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
+      "gated": [
+        {
+          "jobs": [
+            "publish-npm",
+            "publish-release"
+          ],
+          "pushes": false,
+          "sends": [
+            "publishesTo:npm",
+            "packages:{\"chosenBy\":\"tag\",\"registry\":\"npm\"}"
+          ],
+          "stages": [],
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
-          "name": "release",
+          "name": "verify",
           "runsOn": [
             {
               "labels": [
@@ -29174,26 +29559,96 @@
             {
               "ranges": [
                 {
-                  "from": "22.14.0",
-                  "range": "22.14.0"
+                  "from": "26.14.0",
+                  "range": "26.14.0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22.14.0"
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "stage-draft",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "26.14.0",
+                  "range": "26.14.0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-npm",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "26.14.0",
+                  "range": "26.14.0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         }
       ],
       "landings": [],
-      "mentions": [
-        {
-          "job": "release",
-          "path": "package.json"
-        }
-      ],
+      "mentions": [],
       "name": "Release",
       "permissions": [
+        "contents:read",
         "contents:write",
         "id-token:write"
       ],
@@ -29202,27 +29657,19 @@
       "readers": [],
       "runs": [],
       "runsCount": 0,
-      "secrets": [
-        "GITHUB_TOKEN"
-      ],
+      "secrets": [],
       "sends": {
+        "assets": [
+          "file:dist-tarballs/*",
+          "files"
+        ],
         "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
         "opensIssuesOnFailure": false,
         "opensPullRequests": false,
-        "packages": [
-          {
-            "chosenBy": "tag",
-            "count": 14,
-            "registry": "npm",
-            "under": "packages/"
-          }
-        ],
-        "publishes": true,
-        "publishesTo": [
-          "npm"
-        ],
+        "publishes": false,
+        "publishesTo": [],
         "releases": true
       },
       "stages": [],
@@ -29242,23 +29689,111 @@
         "actions/setup-node"
       ],
       "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "37 6 * * 5",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "from": "tests",
+      "fromTests": true,
+      "kind": "file",
+      "to": "fuzz"
+    }
+  ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "f3eca2b0460022a56e597b991ba0741385ad79c9",
-    "tracked": 7059
+    "commit": "bd6a205aed350e29333d4d6215bb8eff31200e73",
+    "tracked": 7068
   },
   "landings": [
     {
       "readers": [
         {
-          "by": ".github/workflows/release.yml",
+          "by": "pyproject.toml",
+          "call": "configuration",
           "confidence": "config"
         }
       ],
-      "target": "package.json",
+      "target": "LICENSE",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "pyproject.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "README.md",
       "writers": []
     },
     {
@@ -29269,13 +29804,36 @@
           "confidence": "ast"
         },
         {
+          "by": "tests/test_packs_and_scripts.py",
+          "call": "glob",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "tests/test_packs_and_scripts.py",
+          "call": "glob",
+          "confidence": "ast",
+          "fromTests": true,
+          "pattern": "packages/*/pack.json"
+        },
+        {
           "by": "tooling/verify-all.mjs",
           "call": "existsSync",
           "confidence": "ast"
         },
         {
           "by": "tooling/verify-all.mjs",
+          "call": "readFileSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "tooling/verify-all.mjs",
           "call": "readdirSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "tooling/verify-all.mjs",
+          "call": "statSync",
           "confidence": "ast"
         }
       ],
@@ -29288,6 +29846,22 @@
         }
       ],
       "writesInto": true
+    },
+    {
+      "readers": [
+        {
+          "by": "tooling/verify-all.mjs",
+          "call": "existsSync",
+          "confidence": "ast"
+        },
+        {
+          "by": "tooling/verify-all.mjs",
+          "call": "openSync",
+          "confidence": "ast"
+        }
+      ],
+      "target": "packages/*",
+      "writers": []
     },
     {
       "readers": [
@@ -92256,6 +92830,30 @@
     {
       "readers": [
         {
+          "by": "tests/test_packs_and_scripts.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "packages/undead-patrol-48",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_packs_and_scripts.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "packages/undead-patrol-48/assets",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "packages/undead-patrol-48/assets/bloater/manifest.json",
           "call": "configuration",
           "confidence": "config"
@@ -93136,6 +93734,18 @@
     {
       "readers": [
         {
+          "by": "tests/test_packs_and_scripts.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "packages/undead-patrol-48/pack.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "site/astro.config.mjs",
           "call": "content-collection",
           "confidence": "ast"
@@ -93153,6 +93763,17 @@
         }
       ],
       "target": "site/src/content/docs/handbook",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "CONTRIBUTING.md",
+          "call": "--test",
+          "confidence": "text"
+        }
+      ],
+      "target": "tooling/verify-all.test.mjs",
       "writers": []
     }
   ],
@@ -93268,7 +93889,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door CI, job verify, step Audit site dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],
@@ -93326,165 +93947,10 @@
     }
   ],
   "packageFacts": 1,
-  "packagesPublished": [
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/fantasy-heroes-48/package.json",
-      "name": "@sprite-foundry/fantasy-heroes-48",
-      "purl": "pkg:npm/%40sprite-foundry/fantasy-heroes-48",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.1.1"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/fantasy-heroes-hd/package.json",
-      "name": "@sprite-foundry/fantasy-heroes-hd",
-      "purl": "pkg:npm/%40sprite-foundry/fantasy-heroes-hd",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.0.1"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/fantasy-villains-48/package.json",
-      "name": "@sprite-foundry/fantasy-villains-48",
-      "purl": "pkg:npm/%40sprite-foundry/fantasy-villains-48",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.1.1"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/fantasy-villains-hd/package.json",
-      "name": "@sprite-foundry/fantasy-villains-hd",
-      "purl": "pkg:npm/%40sprite-foundry/fantasy-villains-hd",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.0.1"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/goblin-warband-48/package.json",
-      "name": "@sprite-foundry/goblin-warband-48",
-      "purl": "pkg:npm/%40sprite-foundry/goblin-warband-48",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.1.1"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/goblin-warband-hd/package.json",
-      "name": "@sprite-foundry/goblin-warband-hd",
-      "purl": "pkg:npm/%40sprite-foundry/goblin-warband-hd",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.0.0"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/monster-pack-48/package.json",
-      "name": "@sprite-foundry/monster-pack-48",
-      "purl": "pkg:npm/%40sprite-foundry/monster-pack-48",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.0.2"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/pirate-raiders-3d-2/package.json",
-      "name": "@sprite-foundry/pirate-raiders-3d-2",
-      "purl": "pkg:npm/%40sprite-foundry/pirate-raiders-3d-2",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.0.0"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/pirate-raiders-3d/package.json",
-      "name": "@sprite-foundry/pirate-raiders-3d",
-      "purl": "pkg:npm/%40sprite-foundry/pirate-raiders-3d",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.0.1"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/pirate-raiders-48/package.json",
-      "name": "@sprite-foundry/pirate-raiders-48",
-      "purl": "pkg:npm/%40sprite-foundry/pirate-raiders-48",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.1.1"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/pirate-raiders-hd/package.json",
-      "name": "@sprite-foundry/pirate-raiders-hd",
-      "purl": "pkg:npm/%40sprite-foundry/pirate-raiders-hd",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.0.0"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/townsfolk-48/package.json",
-      "name": "@sprite-foundry/townsfolk-48",
-      "purl": "pkg:npm/%40sprite-foundry/townsfolk-48",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.0.0"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/townsfolk-hd/package.json",
-      "name": "@sprite-foundry/townsfolk-hd",
-      "purl": "pkg:npm/%40sprite-foundry/townsfolk-hd",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.1.0"
-    },
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "one package under packages/, chosen by the tag",
-      "manifest": "packages/undead-patrol-48/package.json",
-      "name": "@sprite-foundry/undead-patrol-48",
-      "purl": "pkg:npm/%40sprite-foundry/undead-patrol-48",
-      "repository": "https://github.com/mcp-tool-shop-org/sprite-foundry-packs",
-      "version": "1.1.1"
-    }
-  ],
+  "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 0,
+  "testFiles": 3,
   "unassigned": [],
   "workspaces": [
     "packages/fantasy-heroes-48",
