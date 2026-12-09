@@ -1,7 +1,7 @@
 {
   "name": "Pirate Raiders 3D-2",
   "slug": "pirate-raiders-3d-2",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "tier": "3d-2",
   "companionOf": "pirate-raiders-3d",
   "tileSize": 768,
