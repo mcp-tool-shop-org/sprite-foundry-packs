@@ -16,6 +16,7 @@ test('resolve only the declared pack at the selected Git commit', () => {
   assert.equal(result.pkg_name, pkg.name);
   assert.equal(result.pkg_dir, dir);
   assert.equal(result.commit, head);
+  assert.throws(() => resolvePack(tag, () => head, '0'.repeat(40)), /selected ref/);
   assert.throws(() => resolvePack('townsfolk-hd-v9999.0.0', () => head), /does not match/);
 });
 
@@ -30,4 +31,4 @@ test('validate the entire slug and version before any tag lookup', () => {
     assert.throws(() => resolvePack(tag, () => { called = true; }));
     assert.equal(called, false);
   }
-}
+});

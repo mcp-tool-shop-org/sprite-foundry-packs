@@ -17,10 +17,11 @@ function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
 
-export function resolvePack(tag, lookup = ref => git('rev-parse', '--verify', ref)) {
+export function resolvePack(tag, lookup = ref => git('rev-parse', '--verify', ref), selected = git('rev-parse', 'HEAD')) {
   const { slug, version, prerelease } = parseTag(tag);
   const commit = lookup('refs/tags/' + tag + '^{commit}');
   if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('Invalid release commit');
+  if (commit !== selected) throw new Error('Choose the matching tag or commit as the workflow selected ref');
   const dir = 'packages/' + slug;
   const pkg = JSON.parse(git('show', commit + ':' + dir + '/package.json'));
   if (pkg.name !== '@sprite-foundry/' + slug || pkg.version !== version) {

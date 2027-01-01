@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release, e.g. townsfolk-hd-v1.0.0 (must already be pushed)'
+        description: 'Tag to release, e.g. townsfolk-hd-v1.0.0 (select the same tag under Run workflow)'
         required: true
       dry_run:
         description: 'Run verification and draft staging only without publishing'
@@ -37,7 +37,6 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.resolve.outputs.tag }}
-      commit: ${{ steps.resolve.outputs.commit }}
       pkg_dir: ${{ steps.resolve.outputs.pkg_dir }}
       pkg_name: ${{ steps.resolve.outputs.pkg_name }}
       version: ${{ steps.resolve.outputs.version }}
@@ -51,18 +50,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26.14.0"
+          package-manager-cache: false
 
       - name: Resolve tag -> package slug + version (+ remote-tag preflight)
         id: resolve
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: node tooling/resolve-release.mjs
-
-      - name: Check out the resolved package commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ steps.resolve.outputs.commit }}
 
       - name: Verify pack assets are complete
         working-directory: ${{ steps.resolve.outputs.pkg_dir }}
@@ -84,11 +78,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ needs.verify.outputs.commit }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26.14.0"
+          package-manager-cache: false
 
       - name: Pack tarball artifact
         working-directory: ${{ needs.verify.outputs.pkg_dir }}
@@ -142,7 +137,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ needs.verify.outputs.commit }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
