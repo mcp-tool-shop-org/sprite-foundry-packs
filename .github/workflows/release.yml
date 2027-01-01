@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release, e.g. townsfolk-hd-v1.0.0 (must already be pushed)'
+        description: 'Tag to release, e.g. townsfolk-hd-v1.0.0 (select the same tag under Run workflow)'
         required: true
       dry_run:
         description: 'Run verification and draft staging only without publishing'
@@ -50,48 +50,17 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26.14.0"
+          package-manager-cache: false
 
       - name: Resolve tag -> package slug + version (+ remote-tag preflight)
         id: resolve
-        run: |
-          set -euo pipefail
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          echo "Tag: $TAG"
-          if [[ "$TAG" =~ ^(.+)-v([0-9]+\.[0-9]+\.[0-9]+([-.+][0-9A-Za-z.-]+)?)$ ]]; then
-            SLUG="${BASH_REMATCH[1]}"
-            VERSION="${BASH_REMATCH[2]}"
-          else
-            echo "::error::Tag '$TAG' must match <slug>-v<semver>, e.g. townsfolk-hd-v1.0.0"
-            exit 1
-          fi
-          if ! git rev-parse "refs/tags/$TAG" >/dev/null 2>&1; then
-            echo "::error::Tag '$TAG' not found on remote -- push it first"
-            exit 1
-          fi
-          PKG_DIR="packages/$SLUG"
-          if [ ! -f "$PKG_DIR/package.json" ]; then
-            echo "::error::No package at $PKG_DIR (parsed from tag $TAG)"
-            exit 1
-          fi
-          PKG_VERSION=$(node -p "require('./$PKG_DIR/package.json').version")
-          if [ "$PKG_VERSION" != "$VERSION" ]; then
-            echo "::error::Tag version $VERSION != $PKG_DIR/package.json version $PKG_VERSION"
-            exit 1
-          fi
-          PKG_NAME=$(node -p "require('./$PKG_DIR/package.json').name")
-          PRERELEASE="false"
-          case "$VERSION" in *-*|*+*) PRERELEASE="true" ;; esac
-          echo "Releasing $PKG_NAME@$VERSION from $PKG_DIR"
-          {
-            echo "tag=$TAG"
-            echo "pkg_dir=$PKG_DIR"
-            echo "pkg_name=$PKG_NAME"
-            echo "version=$VERSION"
-            echo "prerelease=$PRERELEASE"
-          } >> "$GITHUB_OUTPUT"
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: node tooling/resolve-release.mjs
 
       - name: Verify pack assets are complete
-        run: npm run --prefix "${{ steps.resolve.outputs.pkg_dir }}" verify
+        working-directory: ${{ steps.resolve.outputs.pkg_dir }}
+        run: npm run verify
 
       - name: npm pack dry-run (verify shape)
         working-directory: ${{ steps.resolve.outputs.pkg_dir }}
@@ -109,11 +78,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ needs.verify.outputs.tag }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26.14.0"
+          package-manager-cache: false
 
       - name: Pack tarball artifact
         working-directory: ${{ needs.verify.outputs.pkg_dir }}
@@ -167,7 +137,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ needs.verify.outputs.tag }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

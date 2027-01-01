@@ -46,6 +46,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check release tag resolution against the repository
+        run: node --test tooling/resolve-release.test.mjs
+
       - name: Set up uv (Python 3.12)
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
